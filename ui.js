@@ -32,7 +32,7 @@ function abrir(titulo,html,o={}){ cerrar(); const ov=document.createElement('div
   ov.innerHTML=`<div class="md ${o.wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><h2>${esc(titulo)}</h2><div id="mdb">${html}</div>${o.foot?`<div class="foot">${o.foot}</div>`:''}</div>`;
   ov.addEventListener('mousedown',e=>{ if(e.target===ov) cerrar(); }); document.body.appendChild(ov);
   const f=ov.querySelector('input:not([readonly]):not([type=checkbox]),select,textarea'); if(f&&!o.noFocus) f.focus(); }
-function cerrar(){ const o=$('#ov'); if(o) o.remove(); }
+function cerrar(){ const o=$('#ov'); if(!o) return; o.removeAttribute('id'); o.classList.add('out'); setTimeout(()=>o.remove(),130); }
 ACT.cerrar=()=>cerrar();
 function confirmar(msg,onYes,txt='Confirmar',bad=true){ abrir('Confirmar',`<p style="margin:0">${msg}</p>`,{foot:`<button class="btn" data-act="cerrar">Cancelar</button><button class="btn ${bad?'bad':'pri'}" id="yes">${esc(txt)}</button>`}); $('#yes').onclick=()=>{cerrar();onYes();}; }
 async function copiar(txt,ok='Copiado'){ try{ await navigator.clipboard.writeText(txt); toast(ok); }catch(e){ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); let done=false; try{done=document.execCommand('copy');}catch(_){} t.remove(); toast(done?ok:'No se pudo copiar. Seleccioná el texto y copialo a mano.',!done); } }
@@ -126,7 +126,10 @@ function ir(v,extra){ UI.vista=v; if(extra&&extra.tab){ if(v==='ventas') UI.vent
   if(extra&&extra.ver&&v==='productos') UI.f.prod.ver=extra.ver; if(location.hash!=='#'+v) location.hash=v; else render(); }
 function render(){ if(!S) return; if(typeof movilGuardia==='function') movilGuardia(); const nav=$('#nav'); if(nav) nav.innerHTML=navHtml();
   const sf=$('#sf'); if(sf){ const ur=S.config.ultimoRespaldo; sf.innerHTML=S.config.demo?'<span class="dot w"></span>Datos de ejemplo':(ur&&difDias(hoy(),ur)<=7?'<span class="dot"></span>Respaldo: '+fechaTxt(ur):'<span class="dot w"></span>'+(ur?'Respaldo: '+fechaTxt(ur):'Sin respaldo')); }
-  const v=$('#view'); v.dataset.v=UI.vista; v.innerHTML=(VIEWS[UI.vista]||VIEWS.panel)(); if(AFTER[UI.vista]) AFTER[UI.vista](); window.scrollTo(0,0); }
+  const v=$('#view'); v.dataset.v=UI.vista; v.innerHTML=(VIEWS[UI.vista]||VIEWS.panel)(); if(AFTER[UI.vista]) AFTER[UI.vista](); window.scrollTo(0,0); animarVista(v); }
+// entrada suave del contenido solo al cambiar de página o de pestaña (no al actualizar datos)
+let _vistaAnim='';
+function animarVista(v){ const tab=v.querySelector('.tabs .on'); const k=UI.vista+'|'+(tab?tab.dataset.t||tab.textContent:''); if(k===_vistaAnim) return; _vistaAnim=k; clearTimeout(animarVista.t); v.classList.remove('vin'); void v.offsetWidth; v.classList.add('vin'); animarVista.t=setTimeout(()=>v.classList.remove('vin'),400); }
 function refrescar(){ indexar(); const y=window.scrollY; const nav=$('#nav'); if(nav) nav.innerHTML=navHtml(); if(FILL[UI.vista]&&!['panel','caja','ajustes','reportes'].includes(UI.vista)) FILL[UI.vista](); else { const v=$('#view'); v.innerHTML=VIEWS[UI.vista](); if(AFTER[UI.vista]) AFTER[UI.vista](); } window.scrollTo(0,y); }
 const encab=(t,sub,acc)=>`<div class="head"><div><h1>${esc(t)}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="bar">${acc||''}</div></div>`;
 const tabs=(lista,cur,fn)=>`<div class="tabs" role="tablist">${lista.map(([k,t])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="${fn}" data-t="${k}">${t}</button>`).join('')}</div>`;
