@@ -864,3 +864,32 @@ div[data-pf]:not(.provs):not(.tw):not(.filas){display:flow-root}
   .kpis,.franja{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpis>:last-child:nth-child(odd),.franja>:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---------- animaciones y transiciones (se apagan solas con prefers-reduced-motion) ---------- */
+:root{--ease:cubic-bezier(.2,.7,.2,1);--ease-out:cubic-bezier(.16,1,.3,1)}
+/* cambio de página o pestaña: el contenido entra escalonado */
+@keyframes vin{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view.vin>*{animation:vin .22s var(--ease-out) both}
+#view.vin>*:nth-child(2){animation-delay:.02s}#view.vin>*:nth-child(3){animation-delay:.04s}#view.vin>*:nth-child(n+4){animation-delay:.06s}
+/* botones y controles: cambios de color suaves y una leve "presión" al tocar */
+.btn,.chip,.seg button,.tabs button,.pay button,.stp button,.tile,.nav a,.mnu>div button,.selm button,.cald button,.calf button,.del,.pe,.archvac,.ccl td,tr.click td{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .2s var(--ease),transform .14s var(--ease)}
+.btn:active,.chip:active,.seg button:active,.pay button:active,.stp button:active,.cald button:active{transform:scale(.96)}
+.tile:active{transform:scale(.97)}
+.btn.pri:hover{box-shadow:0 6px 16px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px #0006}
+.tile.out:hover{transform:none;box-shadow:none}
+.nav a svg{transition:transform .2s var(--ease),color .18s var(--ease)}.nav a:hover svg{transform:translateX(2px)}
+/* menús que se abren */
+.mnu>div{animation:calin .16s var(--ease-out)}
+/* ventanas: aparecen y se van con un fundido */
+@keyframes ovin{from{opacity:0}to{opacity:1}}
+@keyframes ovout{to{opacity:0}}
+@keyframes mdin{from{opacity:.4;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes mdout{to{opacity:0;transform:translateY(8px) scale(.98)}}
+.ov{animation:ovin .12s ease-out;backdrop-filter:none}
+.ov.out{animation:ovout .12s ease-in forwards;pointer-events:none}
+@media (min-width:861px){.md{animation:mdin .16s var(--ease-out)}.ov.out .md{animation:mdout .12s ease-in forwards}}
+@media (max-width:860px){.ov.out .md{animation:none;transition:transform .16s ease-in;transform:translateY(40px)}}
+/* avisos */
+@keyframes tin{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast{animation:tin .28s var(--ease-out)}
