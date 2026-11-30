@@ -337,7 +337,7 @@ input[type="date"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:/
 .ccl tr.sel td,.ccl tr.sel:hover td{background:color-mix(in srgb,var(--accent) 14%,transparent)}.ccl tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .ccl td:first-child{border-radius:8px 0 0 8px}.ccl td:last-child{border-radius:0 8px 8px 0}
 .ccside .empty{padding:18px 8px;font-size:13px}
-.ccacc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}.ccacc .btn{grid-column:span 2;justify-content:center;white-space:nowrap;min-width:0}.ccacc .btn:nth-child(n+4){grid-column:span 3}.ccacc .btn:nth-child(4):last-child{grid-column:span 6}.ccacc .btn svg{width:15px;height:15px;color:var(--muted)}.ccacc .btn:hover svg{color:var(--accent)}
+.ccacc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ccacc .btn{justify-content:center;white-space:nowrap;min-width:0}.ccacc .btn svg{width:15px;height:15px;color:var(--muted)}.ccacc .btn:hover svg{color:var(--accent)}
 .mnu{position:relative}.mnu summary{list-style:none;cursor:pointer;min-width:34px;justify-content:center;font-size:16px;line-height:1}.mnu summary::-webkit-details-marker{display:none}
 .mnu[open] summary{border-color:var(--accent)}
 .mnu>div{position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-pop);padding:5px;display:flex;flex-direction:column}
@@ -357,7 +357,6 @@ input[type="date"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http:/
 .selm button.on{color:var(--accent-text);font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .selm button.on::after{content:"";position:absolute;right:11px;top:50%;width:5px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-65%) rotate(45deg)}
 .ccper{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted)}.ccper select{width:auto;min-width:190px;font-size:13.5px;color:var(--ink)}
-@media (max-width:1200px){.ccacc{grid-template-columns:1fr 1fr}.ccacc .btn,.ccacc .btn:nth-child(n+4){grid-column:auto}.ccacc .btn:last-child:nth-child(odd){grid-column:span 2}}
 .ccvac{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:22px 16px;border:1px dashed var(--line);border-radius:var(--r-sm);color:var(--muted);font-size:13px}
 .ccvac b{color:var(--ink);font-size:14px}.ccvac .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .arch{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -660,7 +659,6 @@ tr.tot td{background:none}
 .planilla tr.tot td{font-size:16px;border-top:1.5px solid var(--ink)}
 #view .arqueo{background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);padding:18px;border-radius:var(--r)}
 .arqueo .frm{grid-template-columns:1fr}
-.arqueo #cj_con{font-size:22px;font-weight:650;padding:12px 14px}
 #cj_dif:not(:empty){padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 /* planilla y cierres son tarjetas como «Para reponer»: encabezado con línea, tabla con títulos de columna */
 #view[data-v="caja"] .chd{flex-wrap:wrap}
@@ -893,3 +891,17 @@ div[data-pf]:not(.provs):not(.tw):not(.filas){display:flow-root}
 /* avisos */
 @keyframes tin{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 .toast{animation:tin .28s var(--ease-out)}
+
+/* proveedores: tarjeta con filas etiqueta / valor (el pendiente de pago se distingue del total comprado) */
+.prm{display:flex;flex-direction:column}
+.prm>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.prm span{font-size:13px;color:var(--muted)}.prm b{font-size:15px;font-weight:650;white-space:nowrap}
+.prm>div.deuda{background:var(--bad-bg);border-radius:8px;padding:8px 10px;margin:2px -10px 0;border-top-color:transparent}
+.prm>div.deuda span{color:var(--bad);font-weight:600}
+/* cuenta corriente: resumen con colores que se explican solos */
+.ccsum{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ccsum .mas b{color:var(--bad)}.ccsum .menos b{color:var(--good)}
+.ccsum .tot.debe{background:var(--bad-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 35%,transparent)}.ccsum .tot.debe b,.ccsum .tot.debe span{color:var(--bad)}
+.ccsum .tot.favor{background:var(--good-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--good) 35%,transparent)}.ccsum .tot.favor b,.ccsum .tot.favor span{color:var(--good)}
+.ccsum .tot b{font-size:17px}
+.cct .pill{margin-right:4px}

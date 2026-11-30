@@ -35,7 +35,11 @@ const num=(s)=>{ if(typeof s==='number') return s; let t=String(s==null?'':s).tr
   if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return null; const v=parseFloat(t); return isNaN(v)?null:v; };
 // para cantidades en kg: un punto solo es la coma decimal ("1.250" kg = 1,25 kg, nunca 1250 kg)
 const numKg=s=>{ const t=typeof s==='string'?s.trim():s; return typeof t==='string'&&!t.includes(',')&&(t.match(/\./g)||[]).length===1?num(t.replace('.',',')):num(t); };
-const numCant=(p,s)=>p&&p.unidad==='kg'?numKg(s):num(s);
+// cantidades con unidad: «400g», «1kg», «1,5 kg». Sin unidad, un producto al peso se lee en kg. Un producto por unidad no admite g/kg.
+const UNI_PESO=/^(.*?)\s*(kilogramos?|kilos?|kgs?|gramos?|grs?|g)\.?$/i;
+const numCant=(p,s)=>{ const t=typeof s==='string'?s.trim():s;
+  if(typeof t==='string'){ const m=t.match(UNI_PESO); if(m&&m[1].trim()!==''){ if(!p||p.unidad!=='kg') return null; if(/^k/i.test(m[2])) return numKg(m[1].trim()); const g=num(m[1].trim()); return g==null?null:g/1000; } }
+  return p&&p.unidad==='kg'?numKg(s):num(s); };
 const qtyTxt=(p,c)=>{ if(!p) return fmt(c,3); if(p.unidad==='kg'){ if(c===0) return '0 kg'; return Math.abs(c)<1?fmt(c*1000,0)+' g':fmt(c,3).replace(/,?0+$/,'')+' kg'; } return fmt(c,0)+' u'; };
 const hoyHora=()=>new Date().toTimeString().slice(0,5);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);

@@ -203,7 +203,7 @@ VIEWS.ventas=function(){
     <div id="ccstrip"></div>
     <div class="ccv"><div class="card ccside"><h2>Clientes</h2>
       <span class="srch">${SVG('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')}<input data-bind="f.ccv.q" value="${esc(f.q)}" placeholder="Buscar por nombre, teléfono o CUIT" aria-label="Buscar cliente"></span>
-      <div class="seg" role="group" aria-label="Qué clientes ver">${[['saldo','Con saldo'],['mov','Con movimientos'],['todos','Todos']].map(([v,t])=>`<button class="${f.ver===v?'on':''}" data-act="ccv-ver" data-v="${v}">${t}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Qué clientes ver">${[['saldo','Con deuda'],['mov','Con movimientos'],['todos','Todos']].map(([v,t])=>`<button class="${f.ver===v?'on':''}" data-act="ccv-ver" data-v="${v}">${t}</button>`).join('')}</div>
       <div id="res"></div></div><div id="ccdet"></div></div>`; }
   const bComp=`<button class="btn sm tabact" data-act="venta-comp">${typeof CLIP!=='undefined'?CLIP:''} Cargar venta con comprobante</button>`;
   const tb=`<div class="tabbar">${t}${bComp}</div>`;
@@ -396,29 +396,40 @@ ACT['venta-ver']=el=>{ const v=S.ventas.find(x=>x.id===+el.dataset.id); if(v) ve
 ACT['venta-anular']=el=>{ const id=+el.dataset.id; confirmar('¿Anular la venta #'+id+'? Se devuelve el stock y deja de contar en los totales y en la caja.',()=>{ anularVenta(id); toast('Venta anulada'); refrescar(); },'Anular venta'); };
 
 /* ================= CAJA ================= */
+// importes del arqueo: solo enteros, sin coma. Se muestran con puntos de miles (1.500) y se leen con entInt().
+const fInt=v=>{ const n=Math.round(+v||0); return n?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):(v===0||v==='0'?'0':''); };
+const entInt=s=>{ const t=String(s==null?'':s).replace(/\D/g,''); return t?parseInt(t,10):null; };
+document.addEventListener('input',e=>{ const el=e.target; if(!el.dataset||!el.dataset.int) return;
+  let v=el.value; const tieneComa=v.includes(',')||/^\d+\.\d{1,2}$/.test(v); if(tieneComa){ v=v.split(',')[0]; if(/^\d+\.\d{1,2}$/.test(v)) v=v.split('.')[0]; toast('Sin coma: escribí solo números enteros.',true); }
+  const pos=el.selectionStart==null?v.length:el.selectionStart; const antes=el.value.slice(0,pos).replace(/\D/g,'').length;
+  const d=v.replace(/\D/g,'').replace(/^0+(?=\d)/,''); const f=d.replace(/\B(?=(\d{3})+(?!\d))/g,'.'); el.value=f;
+  let c=0,i=0; for(;i<f.length&&c<antes;i++) if(/\d/.test(f[i])) c++; try{ el.setSelectionRange(i,i); }catch(_){}
+},true);
+document.addEventListener('keydown',e=>{ if(e.target.dataset&&e.target.dataset.int&&(e.key===',')){ e.preventDefault(); toast('Sin coma: escribí solo números enteros.',true); } });
 VIEWS.caja=function(){
   const f=UI.caja.fecha||(UI.caja.fecha=hoy()); const r=resumenCaja(f); const efectivoTotal=r.por['Efectivo'];
   const cj=r.cierre; const hist=S.cajas.slice().sort((a,b)=>a.fecha<b.fecha?1:-1).slice(0,8);
   return `${encab('Caja','',`<label class="ccper">Día <input type="date" id="cjf" value="${f}" data-chg="caja-fecha"></label>`)}
-  <section class="hoy cajon" aria-label="Efectivo en el cajón"><div class="hoy-n"><span class="k">Debería haber en el cajón</span><div class="big">${money(r.esperado)}</div><div class="d">${cj?`Cerrada · contado <b>${money(cj.contado)}</b> · diferencia <b>${money(cj.dif)}</b>`:'Caja abierta, todavía sin cerrar'}</div></div>
+  <section class="hoy cajon" aria-label="Efectivo en el cajón"><div class="hoy-n"><span class="k">Debería haber en el cajón</span><div class="big">${money(r.esperado)}</div><div class="d">${cj?`Cerrada · efectivo final <b>${money(cj.contado)}</b> · diferencia <b>${money(cj.dif)}</b>`:'Caja abierta, todavía sin cerrar'}</div></div>
    <div class="hoy-g"><span class="k">Ventas del día · ${money(r.totalVentas)} en ${r.vs.length} venta${r.vs.length===1?'':'s'}</span><div class="medios">${MEDIOS.filter(m=>r.por[m]>0).map(m=>`<div class="hb"><span>${m}</span><div class="tr"><div class="fl" style="width:${r.por[m]/Math.max(1,r.totalVentas)*100}%"></div></div><b>${money(r.por[m])}</b></div>`).join('')||'<p class="d">Todavía no hay ventas este día.</p>'}</div></div></section>
   <div class="grid g21"><div class="card planilla"><div class="chd"><h2>Planilla de efectivo</h2><div class="bar"><button class="btn sm" data-act="caja-mov" data-t="Retiro">Registrar retiro</button><button class="btn sm" data-act="caja-mov" data-t="Ingreso">Registrar ingreso</button></div></div><div class="tw"><table><thead><tr><th>Concepto</th><th class="n">Importe</th></tr></thead><tbody>
     <tr><td>Apertura${r.sinCerrar.length?`<div class="sm muted">Incluye ${r.sinCerrar.length===1?'el '+fechaTxt(r.sinCerrar[0])+', que quedó sin cerrar':r.sinCerrar.length+' días que quedaron sin cerrar'}</div>`:''}</td><td class="n">${money(r.apertura)}</td></tr><tr><td>Ventas en efectivo</td><td class="n">${money(efectivoTotal)}</td></tr><tr><td>Cobros de cuenta corriente en efectivo</td><td class="n">${money(r.cobEf)}</td></tr>
     <tr><td>Ingresos manuales</td><td class="n">${money(r.ing)}</td></tr><tr class="sale"><td>Retiros</td><td class="n">− ${money(r.ret)}</td></tr><tr class="sale"><td>Gastos pagados en efectivo</td><td class="n">− ${money(r.gEf)}</td></tr><tr class="sale"><td>Compras pagadas en efectivo</td><td class="n">− ${money(r.cEf)}</td></tr>
     <tr class="tot"><td>Efectivo esperado</td><td class="n">${money(r.esperado)}</td></tr></tbody></table></div>
     ${r.movs.length?`<div class="cmovs">${r.movs.map(m=>`<div><span>${m.tipo}: <b>${money(m.monto)}</b>${m.motivo?' · '+esc(m.motivo):''}</span><button class="btn sm ghost" data-act="caja-mov-del" data-id="${m.id}" title="Borrar" aria-label="Borrar ${m.tipo.toLowerCase()} de ${money(m.monto)}">✕</button></div>`).join('')}</div>`:''}</div>
-  <div class="card arqueo"><h2>${cj?'Cierre guardado':'Arqueo y cierre'}</h2><p class="sm muted mt0">Contá el cajón y escribí el total. La diferencia aparece al instante.</p><div class="frm"><label class="field">Efectivo con el que se abrió<input id="cj_ap" value="${fnum(r.apertura)}" inputmode="decimal"></label>
-   <label class="field">Efectivo contado ahora<input id="cj_con" value="${cj?fnum(cj.contado):''}" inputmode="decimal" placeholder="Contá el cajón" data-live="caja-dif"></label>
+  <div class="card arqueo"><h2>${cj?'Cierre guardado':'Arqueo y cierre'}</h2><p class="sm muted mt0">Solo números enteros, sin coma. La diferencia aparece al instante.</p><div class="frm"><label class="field">Efectivo con el que se abrió<input id="cj_ap" value="${fInt(r.apertura)}" inputmode="numeric" data-int="1" data-live="caja-dif" autocomplete="off"></label>
+   <label class="field">Efectivo final de la caja<input id="cj_con" value="${cj?fInt(cj.contado):''}" inputmode="numeric" data-int="1" placeholder="Total en pesos" data-live="caja-dif" autocomplete="off"></label>
    <label class="field full">Notas<input id="cj_nota" value="${esc(cj?cj.notas:'')}" placeholder="Opcional"></label></div>
    <div class="sm mt8" id="cj_dif"></div><div class="bar mt12"><button class="btn pri" data-act="caja-cerrar">${cj?'Actualizar cierre':'Cerrar caja'}</button></div><p class="sm muted">La cuenta corriente es plata que todavía no entró. No suma al efectivo.</p></div></div>
-  ${hist.length?`<div class="card cierres"><div class="chd"><h2>Últimos cierres</h2></div><div class="tw"><table><thead><tr><th>Día</th><th class="n">Apertura</th><th class="n">Esperado</th><th class="n">Contado</th><th class="n">Diferencia</th><th>Notas</th></tr></thead><tbody>${hist.map(c=>`<tr><td>${fechaTxt(c.fecha)}</td><td class="n">${money(c.apertura)}</td><td class="n">${money(c.esperado)}</td><td class="n">${money(c.contado)}</td><td class="n ${c.dif<0?'dn':c.dif>0?'up':''} b">${money(c.dif)}</td><td>${esc(c.notas||'')}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+  ${hist.length?`<div class="card cierres"><div class="chd"><h2>Últimos cierres</h2></div><div class="tw"><table><thead><tr><th>Día</th><th class="n">Apertura</th><th class="n">Esperado</th><th class="n">Efectivo final</th><th class="n">Diferencia</th><th>Notas</th></tr></thead><tbody>${hist.map(c=>`<tr><td>${fechaTxt(c.fecha)}</td><td class="n">${money(c.apertura)}</td><td class="n">${money(c.esperado)}</td><td class="n">${money(c.contado)}</td><td class="n ${c.dif<0?'dn':c.dif>0?'up':''} b">${money(c.dif)}</td><td>${esc(c.notas||'')}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
 };
 CHG['caja-fecha']=el=>{ if(el.value){ UI.caja.fecha=el.value; render(); } };
-LIVE['caja-dif']=el=>{ const f=UI.caja.fecha; const r=resumenCaja(f); const ap=num($('#cj_ap').value)||0; const esp=r2(r.esperado-r.apertura+ap); const c=num(el.value); const d=$('#cj_dif'); if(!d) return;
-  d.innerHTML=c==null?'':(Math.abs(c-esp)<0.005?'<span class="up b">La caja cierra justa.</span>':`Diferencia: <b class="${c<esp?'dn':'up'}">${money2(r2(c-esp))}</b> ${c<esp?'(falta plata)':'(sobra plata)'}`); };
-ACT['caja-cerrar']=function(){ const f=UI.caja.fecha; const r=resumenCaja(f); const ap=num($('#cj_ap').value); const con=num($('#cj_con').value);
-  if(ap==null||con==null){ toast('Completá la apertura y el efectivo contado.',true); return; }
-  const esp=r2(r.esperado-r.apertura+ap); const reg={fecha:f,apertura:ap,esperado:esp,contado:con,dif:r2(con-esp),notas:$('#cj_nota').value.trim()};
+LIVE['caja-dif']=el=>{ const f=UI.caja.fecha; const r=resumenCaja(f); const ap=entInt($('#cj_ap').value)||0; const esp=Math.round(r.esperado-r.apertura+ap); const c=entInt($('#cj_con').value); const d=$('#cj_dif'); if(!d) return;
+  d.innerHTML=c==null?'':(c===esp?'<span class="up b">La caja cierra justa.</span>':`Diferencia: <b class="${c<esp?'dn':'up'}">${money(c-esp)}</b> ${c<esp?'(falta plata)':'(sobra plata)'}`); };
+ACT['caja-cerrar']=function(){ const f=UI.caja.fecha; const r=resumenCaja(f); if(/[,]/.test($('#cj_ap').value+$('#cj_con').value)){ toast('Sin coma: escribí solo números enteros.',true); return; }
+  const ap=entInt($('#cj_ap').value); const con=entInt($('#cj_con').value);
+  if(ap==null||con==null){ toast('Completá la apertura y el efectivo final de la caja.',true); return; }
+  const esp=Math.round(r.esperado-r.apertura+ap); const reg={fecha:f,apertura:ap,esperado:esp,contado:con,dif:con-esp,notas:$('#cj_nota').value.trim()};
   const i=S.cajas.findIndex(c=>c.fecha===f); if(i>=0) S.cajas[i]=reg; else S.cajas.push(reg); guardar(); toast('Caja cerrada'); render(); };
 ACT['caja-mov']=function(el){ const t=el.dataset.t; formModal(t==='Retiro'?'Registrar retiro':'Registrar ingreso',[{n:'monto',l:'Monto ($)',t:'num',req:true,min:0.01},{n:'motivo',l:'Motivo',t:'text',full:true,ph:t==='Retiro'?'Ej: retiro del dueño, pago a proveedor':'Ej: cambio inicial'}],{},d=>{ S.cajaMov.push({id:sig('W'),fecha:UI.caja.fecha,tipo:t,monto:d.monto,motivo:d.motivo}); guardar(); cerrar(); render(); }); };
 ACT['caja-mov-del']=el=>{ const m=S.cajaMov.find(x=>x.id===+el.dataset.id); if(!m) return; const cerrada=S.cajas.some(k=>k.fecha===m.fecha);
