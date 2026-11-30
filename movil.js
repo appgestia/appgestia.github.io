@@ -4,7 +4,7 @@
 const MOV=matchMedia('(max-width:860px)');
 // En el celular la app es sólo para gestionar a distancia: Inicio, Stock y Gestión. Sin Vender ni Ajustes.
 const BNAV=[['panel','Panel'],['productos','Productos'],['clientes','Clientes'],['reportes','Reportes']];
-const MOV_OK=['panel','productos','inventario','compras','proveedores','clientes','gastos','reportes'];
+const MOV_OK=['panel','productos','costeo','inventario','compras','proveedores','clientes','gastos','reportes'];
 const MOV_GRUPOS_FUERA=['Vender','Sistema'];
 function movilOculta(grupo){ return MOV.matches&&MOV_GRUPOS_FUERA.includes(grupo); }
 // si el celular llega a una sección que no existe acá (enlace guardado, #ventas, etc.) se lo lleva al Panel

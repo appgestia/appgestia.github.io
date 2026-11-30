@@ -40,7 +40,7 @@ ACT['prod-ver']=el=>{ UI.f.prod.ver=el.dataset.v; render(); };
 ACT['prod-nuevo']=()=>prodForm(null);
 ACT['prod-edit']=el=>prodForm(prod(+el.dataset.id));
 function prodForm(p){ const nuevo=!p; const vals=p?Object.assign({},p):{unidad:'u',activo:true,costo:'',precio:'',minimo:''};
-  const foot=p?`<button class="btn sm" data-act="prod-mover" data-id="${p.id}" type="button">Mover stock</button><button class="btn sm" data-act="prod-hist" data-id="${p.id}" type="button">Historial de precios</button><button class="btn sm bad" data-act="prod-del" data-id="${p.id}" type="button">Eliminar</button><span class="grow"></span>`:'';
+  const foot=p?`<button class="btn sm" data-act="prod-mover" data-id="${p.id}" type="button">Mover stock</button><button class="btn sm" data-act="cst-edit" data-id="${p.id}" type="button">Costos y precio</button><button class="btn sm" data-act="prod-hist" data-id="${p.id}" type="button">Historial de precios</button><button class="btn sm bad" data-act="prod-del" data-id="${p.id}" type="button">Eliminar</button><span class="grow"></span>`:'';
   formModal(nuevo?'Nuevo producto':'Editar producto',camposProducto(p),vals,d=>{
     if(d.barras&&S.productos.some(x=>x.barras&&x.barras===d.barras&&(!p||x.id!==p.id))) throw new Error('Ese código de barras ya está en otro producto.');
     if(!nuevo&&p.unidad==='kg'&&d.unidad==='u'&&Math.abs(stockDe(p.id)-Math.round(stockDe(p.id)))>0.0005) throw new Error('No se puede pasar a «por unidad»: tiene '+qtyTxt(p,stockDe(p.id))+' en stock. Primero ajustá el stock a un número entero desde «Mover stock».');

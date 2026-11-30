@@ -892,6 +892,12 @@ div[data-pf]:not(.provs):not(.tw):not(.filas){display:flow-root}
 @keyframes tin{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 .toast{animation:tin .28s var(--ease-out)}
 
+/* Costos y precios */
+.cstm{width:78px;text-align:right}
+@media (max-width:640px){.cstm{width:100%}}
+.cstb{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+@media (max-width:640px){.cstb{flex-direction:row}.cstb .btn{flex:1}}
+
 /* proveedores: tarjeta con filas etiqueta / valor (el pendiente de pago se distingue del total comprado) */
 .prm{display:flex;flex-direction:column}
 .prm>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
